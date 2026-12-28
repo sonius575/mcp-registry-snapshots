@@ -18,8 +18,8 @@ Blank cells mean the server did not provide that value or the column does not ap
 
 | Column | Description | Example |
 |---|---|---|
-| `name` | Unique server identifier, in the form `namespace/server`. The namespace is the publisher's domain written backwards (reverse-DNS). | `ac.mizan/registry` |
-| `domain` | The namespace from `name`, reversed back into a readable domain. Added by the export script. | `mizan.ac` |
+| `name` | Unique server name, in the form `domain/server`. | `mizan.ac/registry` |
+| `domain` | The publisher's domain on its own. | `mizan.ac` |
 | `title` | Human-readable display name. | `Mizan` |
 | `description` | Short summary written by the publisher. | `Create meeting polls, compare time zones, and share voting links. No account needed to start.` |
 | `repository_url` | Source code repository. | `https://github.com/founden-bot/pdufa-calendar` |
@@ -55,14 +55,15 @@ Selected columns only:
 
 | name | domain | title | version | status | transport | url |
 |---|---|---|---|---|---|---|
-| `ac.colleague/meeting-polls` | `colleague.ac` | Colleague Meeting Polls | 0.20.0 | active | streamable-http | `https://colleague.ac/polls/mcp` |
-| `ac.inference.sh/mcp` | `sh.inference.ac` | inference.sh | 2.0.1 | active | streamable-http | `https://api.inference.sh/mcp` |
-| `ac.mizan/registry` | `mizan.ac` | Mizan | 1.20.0 | active | streamable-http | `https://mizan.ac/mcp` |
-| `ac.newscience/pdufa-calendar` | `newscience.ac` | FDA decision dates (PDUFA calendar) | 1.0.0 | active | streamable-http | `https://newscience.ac/api/mcp/fda-dates` |
+| `colleague.ac/meeting-polls` | `colleague.ac` | Colleague Meeting Polls | 0.20.0 | active | streamable-http | `https://colleague.ac/polls/mcp` |
+| `sh.inference.ac/mcp` | `sh.inference.ac` | inference.sh | 2.0.1 | active | streamable-http | `https://api.inference.sh/mcp` |
+| `mizan.ac/registry` | `mizan.ac` | Mizan | 1.20.0 | active | streamable-http | `https://mizan.ac/mcp` |
+| `newscience.ac/pdufa-calendar` | `newscience.ac` | FDA decision dates (PDUFA calendar) | 1.0.0 | active | streamable-http | `https://newscience.ac/api/mcp/fda-dates` |
 
 ## Notes
 
-- **`url` is not unique.** Several entries can share one endpoint. For example, `ac.newscience/clinical-evidence` and `ac.newscience/clinical-trial-readouts` both use `https://newscience.ac/api/mcp`. Use `name` to identify a server.
+- **`url` is not unique.** Several entries can share one endpoint. For example, `newscience.ac/clinical-evidence` and `newscience.ac/clinical-trial-readouts` both use `https://newscience.ac/api/mcp`. Use `name` to identify a server.
+- **Names are converted from the registry's format.** The MCP Registry writes domains backwards, so `mizan.ac/registry` is listed there as `ac.mizan/registry`. Use that form to look a server up in the registry.
 - **`domain` identifies the publisher, not the address.** Use `url` to connect. GitHub publishers (`io.github.username/...`) appear as `username.github.io`, which may not be a working website.
 - **Treat versions as text.** `1.110.0` is newer than `1.20.0`, but a plain text sort puts them the other way round.
 - **Blank `requires_headers` does not guarantee open access.** A server may still ask you to sign in or provide a key.
