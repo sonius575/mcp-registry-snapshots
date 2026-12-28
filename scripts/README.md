@@ -36,7 +36,7 @@ python3 export_mcp_registry.py --remote-only -o remote_servers.csv
 1. **Downloads the list.** It requests servers from the registry's `/v0.1/servers` API, up to 100 at a time, until there are no more pages.
 2. **Retries when needed.** If the registry is busy or the connection drops, it waits and tries again, up to 5 attempts per page.
 3. **Builds the rows.** It writes one row per address, so a server with two remote URLs and one package gets three rows. A server with no address still gets one row.
-4. **Adds a readable domain.** Registry names start with a reversed domain, so `ac.colleague/meeting-polls` gets the domain `colleague.ac`.
+4. **Makes names readable.** The registry writes domains backwards, so `ac.colleague/meeting-polls` is saved as `colleague.ac/meeting-polls`. The domain is also saved in its own column.
 5. **Saves the file.** Rows go into a temporary `.partial` file, which is renamed to the final `.csv` once everything has downloaded.
 
 Progress and a final count of servers, URLs and rows are shown in the terminal.
