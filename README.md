@@ -4,15 +4,22 @@ A CSV export of the [Model Context Protocol (MCP) Registry](https://registry.mod
 
 The export contains registry metadata only. It does not include server code or the tools each server exposes.
 
+## File name
+
+Each export is named with the UTC date and time it finished, such as `mcp_servers_2026-12-28_17-03-45Z.csv`. The `Z` means UTC.
+
 ## Columns
 
-The file has a header row and 17 columns. Blank cells mean the server did not provide that value or the column does not apply to it.
+The file has a header row and 18 columns, with **one row per address**. A server with two remote URLs and one package gets three rows, all with the same `name`. By default, only the latest version of each server is included.
+
+Blank cells mean the server did not provide that value or the column does not apply to it.
 
 ### Server
 
 | Column | Description | Example |
 |---|---|---|
-| `name` | Unique server identifier, in the form `namespace/server`. The namespace is usually a reversed domain name, so `ac.mizan` is `mizan.ac`. | `ac.mizan/registry` |
+| `name` | Unique server identifier, in the form `namespace/server`. The namespace is the publisher's domain written backwards (reverse-DNS). | `ac.mizan/registry` |
+| `domain` | The namespace from `name`, reversed back into a readable domain. Added by the export script. | `mizan.ac` |
 | `title` | Human-readable display name. | `Mizan` |
 | `description` | Short summary written by the publisher. | `Create meeting polls, compare time zones, and share voting links. No account needed to start.` |
 | `repository_url` | Source code repository. | `https://github.com/founden-bot/pdufa-calendar` |
@@ -32,30 +39,31 @@ The file has a header row and 17 columns. Blank cells mean the server did not pr
 
 | Column | Description | Example |
 |---|---|---|
-| `address_kind` | How the server is reached: `remote` for a hosted URL, `package` for something you install and run. | `remote` |
+| `address_kind` | How the server is reached: `remote` for a hosted URL, `package` for something you install and run, `none` if the server lists neither. | `remote` |
 | `transport` | MCP transport: `streamable-http`, `sse` (deprecated) or `stdio` (local). | `streamable-http` |
-| `url` | Endpoint an MCP client connects to. Used by remote servers. | `https://mizan.ac/mcp` |
-| `requires_headers` | HTTP headers the server says it needs, such as one for an API key. | *(blank)* |
+| `url` | Endpoint an MCP client connects to. Always used for remote servers, and occasionally set for packages. | `https://mizan.ac/mcp` |
+| `requires_headers` | Names of the HTTP headers a remote server lists, separated by `; `. Some may be optional. | `Authorization` |
 | `package_registry` | Where the package is hosted, such as `npm`, `pypi`, `nuget`, `oci` or `mcpb`. | `npm` |
 | `package_identifier` | Package name or location within that registry. | `@example/my-mcp-server` |
 | `package_version` | Version of the package, which can differ from `version`. | `1.0.0` |
 
-The `package_*` examples are illustrative. All other examples are real values from the export.
+The `requires_headers` and `package_*` examples are illustrative. All other examples are real values from the export.
 
 ## Sample rows
 
 Selected columns only:
 
-| name | title | version | status | transport | url |
-|---|---|---|---|---|---|
-| `ac.colleague/meeting-polls` | Colleague Meeting Polls | 0.20.0 | active | streamable-http | `https://colleague.ac/polls/mcp` |
-| `ac.inference.sh/mcp` | inference.sh | 2.0.1 | active | streamable-http | `https://api.inference.sh/mcp` |
-| `ac.mizan/registry` | Mizan | 1.20.0 | active | streamable-http | `https://mizan.ac/mcp` |
-| `ac.newscience/pdufa-calendar` | FDA decision dates (PDUFA calendar) | 1.0.0 | active | streamable-http | `https://newscience.ac/api/mcp/fda-dates` |
+| name | domain | title | version | status | transport | url |
+|---|---|---|---|---|---|---|
+| `ac.colleague/meeting-polls` | `colleague.ac` | Colleague Meeting Polls | 0.20.0 | active | streamable-http | `https://colleague.ac/polls/mcp` |
+| `ac.inference.sh/mcp` | `sh.inference.ac` | inference.sh | 2.0.1 | active | streamable-http | `https://api.inference.sh/mcp` |
+| `ac.mizan/registry` | `mizan.ac` | Mizan | 1.20.0 | active | streamable-http | `https://mizan.ac/mcp` |
+| `ac.newscience/pdufa-calendar` | `newscience.ac` | FDA decision dates (PDUFA calendar) | 1.0.0 | active | streamable-http | `https://newscience.ac/api/mcp/fda-dates` |
 
 ## Notes
 
 - **`url` is not unique.** Several entries can share one endpoint. For example, `ac.newscience/clinical-evidence` and `ac.newscience/clinical-trial-readouts` both use `https://newscience.ac/api/mcp`. Use `name` to identify a server.
+- **`domain` identifies the publisher, not the address.** Use `url` to connect. GitHub publishers (`io.github.username/...`) appear as `username.github.io`, which may not be a working website.
 - **Treat versions as text.** `1.110.0` is newer than `1.20.0`, but a plain text sort puts them the other way round.
 - **Blank `requires_headers` does not guarantee open access.** A server may still ask you to sign in or provide a key.
 - **Titles and descriptions come from publishers.** Being listed is not an endorsement or a security review, so check a server before connecting to it.
